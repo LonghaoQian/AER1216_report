@@ -5,6 +5,8 @@ Final design report for AER1216 (University of Toronto): a fixed-wing agricultur
 **Authors:** Longhao Qian, Joshua Furtado, Qi Zhang
 **Supervisor:** Prof. Peter R. Grant
 
+![Overall UAV Configuration](Images/45deg.JPG)
+
 ## Building the report
 
 Requires a TeX Live installation (`pdflatex`, `bibtex`, `latexmk`).
