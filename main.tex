@@ -1,0 +1,1397 @@
+\documentclass[letterpaper]{article}
+\usepackage{mathtools}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[justification=centering]{caption}
+\usepackage{dblfloatfix}    % To enable figures at the bottom of page
+\usepackage{subfigure}
+\usepackage{float}
+%% Language and font encodings
+\usepackage[english]{babel}
+\usepackage[utf8x]{inputenc}
+\usepackage[T1]{fontenc}
+
+%% Sets page size and margins
+\usepackage[letterpaper,top=3cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+%% Useful packages
+\usepackage{amsmath}
+\usepackage{adjustbox}
+\usepackage{graphicx}
+\usepackage[colorinlistoftodos]{todonotes}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{titlepage}%%%% make a good cover page
+\newcommand{\HRule}{\rule{\linewidth}{0.5mm}} % Defines a new command for the horizontal lines, change thickness here
+\center % Center everything on the page
+\textsc{\LARGE University of Toronto}\\[1.5cm] % Name of your university/college
+\textsc{\Large AER1216 Project}\\[0.5cm]       % Major heading such as course name
+
+\HRule \\[0.4cm] % Report Title
+{ \huge \bfseries Fixed Wing Agriculture Mapping Drone Final Design}\\[0.4cm] % Title of your documentmapping 
+\HRule \\[1.5cm]
+
+\begin{minipage}{0.4\textwidth}
+\begin{flushleft} \large
+\emph{Author:}\\
+Longhao \textsc{Qian}\\ % Your name
+Joshua \textsc{Furtado}\\
+Qi \textsc{Zhang}
+\end{flushleft}
+\end{minipage}
+~
+\begin{minipage}{0.4\textwidth}
+\begin{flushright} \large
+\emph{Supervisor:} \\
+Prof. Peter R. \textsc{Grant} % Supervisor's Name
+\end{flushright}
+\end{minipage}\\[2cm]
+
+%----------------------------------------------------------------------------------------
+%	DATE SECTION
+%----------------------------------------------------------------------------------------
+
+{\large December 22, 2016}\\[2cm] % Date, change the \today to a set date if you want to be precise
+
+%----------------------------------------------------------------------------------------
+%	LOGO SECTION
+%----------------------------------------------------------------------------------------
+
+%Utoronto_coa_svg.png
+\includegraphics[scale=0.2]{Images/Utoronto_coa_svg.png}\\[1cm] % Include a department/university logo - this will require the graphicx package
+\end{titlepage}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%----------------------------------------------------------------------------------------
+%	TABLE OF CONTENTS & LISTS OF FIGURES AND TABLES
+%----------------------------------------------------------------------------------------
+\newpage
+\setcounter{tocdepth}{2} % Set the depth of the table of contents to show sections and subsections only
+\tableofcontents % Print the table of contents
+\newpage
+\listoffigures % Print the list of figures
+\newpage
+\listoftables % Print the list of tables
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\section{Introduction}
+
+The task at hand is to design an Unmanned Aerial Vehicle (UAV) to inspect crops in a square field of side length 0.3km. The camera used by the drone should have a resolution high enough to fill brown spots of 5mm diameter with 25-75pixels. In addition, the drone should have the performance to complete the task efficiently fast and relatively cheap. Figure \ref{fig:a} below summarizes the description of the problem.
+\begin{figure}[!htb]
+\centering 
+\includegraphics[width=0.7\columnwidth]{Images/AER1216Problem.jpeg} 
+\caption[Mission Requirements]{Mission Requirements}% The text in the square bracket is the caption for the list of figures while the text in the curly brackets is the figure caption
+\label{fig:a} 
+\end{figure}
+
+A fixed wing UAV is designed to complete the task based on the total distance required to scan the field. The preliminary design is shown in Figure \ref{fig:prelm} below. High wing and T tail configuration are chosen to protect the structure since no landing gear is installed. A pusher configuration propulsion system is chosen to protect the propeller when landing. The camera is placed in the nose cargo bay facing downwards. 
+
+\begin{figure}[!htb]
+\centering 
+\includegraphics[width=0.7\columnwidth]{Images/3Dmodel.png} 
+\caption[UAV Preliminary Design]{UAV Preliminary Design}% The text in the square bracket is the caption for the list of figures while the text in the curly brackets is the figure caption
+\label{fig:prelm} 
+\end{figure}
+
+\newpage
+The preliminary design is summarized in Table \ref{tab:dessum} below.
+
+\begin{table}[!htb]
+	%% increase table row spacing, adjust to taste
+	\renewcommand{\arraystretch}{1.3}
+	% if using array.sty, it might be a good idea to tweak the value of
+	% \extrarowheight as needed to properly center the text within the cells
+	\caption{\label{tab:dessum}Design Summary}
+	\label{table:Design Summary}
+	\centering 
+	%% Some packages, such as MDW tools, offer better commands for making tables
+	%% than the plain LaTeX2e tabular which is used here.
+	\begin{tabular}{|l|r|}
+		\hline
+		Required range & 60km\\
+		\hline
+        Maximum range & 107km\\
+		\hline
+		Cruise speed & 45-70km/h\\
+		\hline
+		Cruise altitude & 7m\\
+		\hline
+		Camera & DJI ZENMUSE Z3 (4K, FOV 30\textsuperscript{o})\\
+		\hline
+		Gross weight & 2.85kg\\
+		\hline
+		Max. Thrust to Weight ratio & 0.3\\
+		\hline
+		Wing span & 1.7m\\
+		\hline
+        Wing area & 0.48m\textsuperscript{2}\\
+        \hline
+        Aspect Ratio & 6\\
+        \hline
+        Fuselage Length & 1.25m\\
+        \hline
+        Fuselage Height & 0.2m\\
+        \hline
+        Total cost & USD2765\\
+		\hline
+	\end{tabular}
+\end{table}
+
+\section{Mission And Flight Plan}
+The DJI ZENMUSE Z3 shown in Figure \ref{fig:DJI} was our choice of camera. It comes with a 3-axis gimbal and can shoot 4K resolution video at 24/25 frames per second (fps). It weighs 262g and costs \$899. 
+\begin{figure}[!htb]
+\centering 
+\includegraphics[width=0.5\columnwidth,trim={0cm 0cm 0 0cm},clip]{Images/DJI_ZENMUSE_Z3.jpg} 
+\caption[DJI ZENMUSE Z3]{DJI ZENMUSE Z3}% The text in the square bracket is the caption for the list of figures while the text in the curly brackets is the figure caption
+\label{fig:DJI} 
+\end{figure}
+
+Using the 4K DJI ZENMUSE Z3 with custom lens, a pixel requirement of 74 pixels to fill the brown spots of 5mm diameter, a cruise altitude of 20m and having 30\% side overlap, the UAV needs to fly across the length of the field 204 times. The field is broken down into 6 sections with 34 lines in each section. Knowing the length of the field and the number of straight path lines, the total straight path line distance is calculated as 61.2km. Based on the mission plan, the total end turn distance is calculated as 16.52km. Thus, the net distance covered is 77.72km, the sum of the total straight path line and end turn distance. The flight path and mission plan is shown in Figure \ref{fig:plan} below with way points encircled in blue. 
+
+\begin{figure}[!htb]
+\centering 
+\includegraphics[width=0.9\columnwidth,trim={0cm 3cm 0 3cm},clip]{Images/Mission_And_Flight_Plan.pdf} 
+\caption[Flight Path Plan]{Flight Path Plan}% The text in the square bracket is the caption for the list of figures while the text in the curly brackets is the figure caption
+\label{fig:plan} 
+\end{figure}
+
+The UAV will start by passing through the first way point and then cruising to the second. After passing through the second way point, it will do an end turn to get to the third waypoint. The diameter of the end turn is the straight distance between the second and third waypoint. The UAV will then cruise on to the fourth way point, perform an end turn to the fifth and carry on until it finishes cruising across the first straight line of the sixth section. At this point the UAV will perform a large circular end turn with end turn radius being 17m (based on minimum turning radius), and fly across the second line of the sixth section. It will then perform an end turn and in a similar manner pass through the remaining sections until it reaches section 1 where it will do another large turn and fly across the third line of the first section. UAV will continue through the waypoints in this manner until it has flown across all the straight lines after which it will land. Note that UAV will be hand launched and on completing the mission is will do a belly landing. Table \ref{tab:mission} summarizes the flight plan path distance.
+
+\begin{table}[!htb]
+	%% increase table row spacing, adjust to taste
+	\renewcommand{\arraystretch}{1.3}
+	% if using array.sty, it might be a good idea to tweak the value of
+	% \extrarowheight as needed to properly center the text within the cells
+	\caption{\label{tab:mission}Flight Plan Path Distance}
+	\label{table:Flight Plan Path Distance}
+	\centering 
+	%% Some packages, such as MDW tools, offer better commands for making tables
+	%% than the plain LaTeX2e tabular which is used here.
+	\begin{tabular}{|l|r|}
+		\hline
+		Total number of straight path lines & 204\\
+		\hline
+        Number of sections & 6\\
+		\hline
+		Straight path lines per section & 34\\
+		\hline
+        Total straight path line distance & 61.20km\\
+		\hline
+        Total end turn distance & 16.52km\\
+		\hline
+		Net distance & 77.72km\\
+		\hline
+	\end{tabular}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%Detailed Design%%%%%%%%%%%%%%%%%%%
+\clearpage
+\section{Aircraft Detailed Design}
+In this section, key design features are presented. The features include aircraft key component dimensions, description of drone assembly, material selection, and on-board equipment placement. In next section, performance analysis has been done with the parameters in this section.
+\subsection{Overall Configuration}
+Based on our literature review, calculations, and survey, our overall drone configuration is shown in Figure \ref{fig:3Dmodel}. Key features are the high wing configuration and T tail since no landing gear is used. Landing gear is not installed in order to reduce drag. The drone will do a belly landing in the field after completing the mission. In terms of the propulsion system, a pusher configuration is chosen. This design is to protect the propeller while landing. The camera used for the aerial survey will be placed in the nose cargo bay facing downwards. The camera will be protected by a transparent plastic over to ensure that no damage will be done to the camera. The autopilot, battery and ESC will be placed safely and securely inside the fuselage. Main material used in the body is EPP foam. The fuselage that connects the main body and tail is carbon fiber tube.We use CATIA V5 R20 to create an engineering drawing in Figure \ref{fig:3Dmodel} and \ref{fig:engineering drawing}.  
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.7\textwidth]{Images/45deg.JPG}
+\caption{\label{fig:3Dmodel}Overall UAV Configuration}
+\end{figure}
+
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=1\textwidth]{Images/CADaircraft.pdf}
+\caption{\label{fig:engineering drawing}Final Design Drawing Created with CATIA V5 R20}
+\end{figure}
+
+\subsection{Main Wing Design}
+Main wing design is shown in Figure \ref{fig:engineering drawing} and \ref{fig:Wing boom}. The main wing is a straight and rectangular wing with $b=1.7m$ and $AR=7$. The airfoil is NACA 4412. In Figure \ref{fig:Wing boom}, a wing boom is placed inside the wing at 1/4 chord to carry the wing load. The spar is a 1.4m long carbon STD FC fabric tube. Materials have been carved out from the wing in order to save weight as shown in Figure \ref{fig:Wing_planform}. 
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.7\textwidth]{Images/wingstruct.png}
+\caption{\label{fig:Wing boom}Wing Spar}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.6\textwidth]{Images/wing_installation.pdf}
+\caption{\label{fig:Wing installation}Wing Installation}
+\end{figure}
+As shown in Figure \ref{fig:Wing installation}, the main wing is strapped on the fuselage so that it can be removed and replaced when damaged. Detailed main wing size is summarized in Table \ref{table:uav_key_geometry}.
+
+\subsubsection{Aileron Sizing and Position}
+Aileron Sizing is also shown in Figure \ref{fig:engineering drawing}. The aileron is attached on the wing by duct tape. The duct tape also serves as the control surface hinge. The aileron is moved by servo installed underneath the main wing. Detailed aileron size and position is summarized in Table \ref{table:uav_key_geometry}.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Fuselage Design%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Fuselage Design}
+\subsubsection{Fuselage Size and Shape}
+We have made significant change to our fuselage compared with the preliminary design. The fuselage now has a more round nose to reduce drag. The overall weight is also reduced. The fuselage has two main places to hold the payload and instrument. In the nose section, there is a removable camera canopy, as shown in Figure \ref{fig:Fuselage_detail}. The camera is to be placed inside the nose. On the bottom of the nose, there is another canopy covered by transparent plastic so that the camera can take photos through the transparent cover. The cover also protect the lens. The main body of the fuselage holds the main instruments such as battery, autopilot, and ESC. The motor is mounted inside the removable motor fairing. The fuselage spar is glued into the hole on the front fuselage. The fuselage size are shown in Figure  \ref{fig:engineering drawing} and also summarized in Table \ref{table:uav_key_geometry}.
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.7\textwidth]{Images/fuselage_info.pdf}
+\caption{\label{fig:Fuselage_detail}Fuselage Design}
+\end{figure}
+%%%%%%%%%%%%%%%%%%%%%%%%%Payload Arrangement%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Payload Arrangement}
+Payload arrangement is shown in Figure \ref{fig:payload_arrangement}. The battery, the camera, the autopilot, and the ESC are placed inside the fuselage. Camera canopy is removable, so that the camera can be retrieved from the UAV for data collection. The battery, the autopilot, and the ESC is installed through the opening on top of the fuselage. All the instruments except the camera are glued on the fuselage. The camera is fitted into the hold inside the fuselage by friction (The hole on fuselage is slightly smaller than the camera gimble base). With the help of CATIA inertia measurement tool, the center of mass of the whole aircraft is shown in Figure \ref{fig:Center of Mass}. Detailed mass and inertial property are summarized in Table \ref{table:uav_inetia}.
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.7\textwidth]{Images/playload_placement.pdf}
+\caption{\label{fig:payload_arrangement}Payload Arrangement}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.6\textwidth]{Images/CM.pdf}
+\caption{\label{fig:Center of Mass}Center of Mass Position}
+\end{figure}
+
+%%%%%%%%%%%%%%%%%%Tail Design%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Tail Design}
+\subsubsection{Tail Size and Installation}
+Tail design in shown in Figure \ref{fig:Tail Design}. In order to perform a safe belly landing, we choose T tail configuration to avoid damage to the horizontal tail. There is a hole on the base of the vertical tail. The vertical tail is glued on the fuselage spar. On top of the vertical tail is a platform. The horizontal tail is  glued on the top platform of vertical tail. As shown in Figure \ref{fig:Tail Design}, there are carbon fiber robs embedded in the material on horizontal and vertical tail. The horizontal tail has an incidence of 2 deg in order to give a reasonable positive $C_{m0}$. These robs are designed to enhance the strength of the tail by carrying most of the aerodynamic load. Detailed tail size are summarized in Table   \ref{table:uav_key_geometry}.
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.6\textwidth]{Images/tail_detail.pdf}
+\caption{\label{fig:Tail Design}Tail Design}
+\end{figure}
+\subsubsection{Elevator and Rudder Size and Position}
+The position and sized of elevator and rudder is shown in Figure \ref{fig:engineering drawing}. The elevator and rudder is also attached on the wing by duct tape. The servos to actuate the horizontal and vertical tail are placed on the top of horizontal stabilizer and inside vertical stabilized respectively. Detailed control surface sizes are summarized in Table   \ref{table:uav_key_geometry}.
+%%%%%%%%%%%%%%%%%%%%Propulsion System%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Propulsion System}
+In the propulsion part, we keep most of our results form our preliminary design since the combination of motor and propeller is sufficient to power our final design. The motor and propeller combination is provide by MotorCalc.From Figure \ref{fig:thrust_required}, the required thrust ranges from 3-4.5N for cruising at 40-70km/h. The information of the propulsion system is summarized in Table \ref{tab:motor_calc result}. The motor and battery is shown in Figure \ref{fig:Battery and Motor}. 
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|r|r|r|r|}\hline
+Cruise Speed($km/h$)& 45\\\hline
+Cruise Duration (h)& 1-1.5 \\\hline
+Motor Type & Brush-less \\\hline
+Motor Name & Turnigy Multistar 4108-480 \\\hline
+Motor KV ($RPM/V$) & 480  \\\hline
+Motor Weight (kg) & 0.11  \\\hline
+Propeller Size and Pitch(inch)& $11 \times 9$ \\\hline
+Battery Capacity (mAh) &  9600(4S,3P)\\\hline
+Battery Name & Kokam 3200SHD\\\hline
+Battery Weight (kg) & 0.96\\\hline
+Propulsion System Gross Weight $m_p$ (kg) & 1.07\\\hline
+\end{tabular}
+\caption{\label{tab:motor_calc result}Motor-propeller Combination by MotorCalc}
+\end{table}
+
+\begin{figure}[!ht] % between [] you put options e.g. ht = here top
+	\centering
+	\subfigure[Kokam 3200SHD Battery]{
+		\begin{minipage}{0.3\textwidth}
+			\centering
+			\includegraphics[width=1\linewidth]{Images/Kokam.JPG}
+			\label{fig:pinhole_small_close_original}
+		\end{minipage}%
+	}
+    \quad
+	\subfigure[Turnigy Multistar 4108-480 Motor]{
+		\begin{minipage}{0.25\textwidth}
+			\centering
+			\includegraphics[width=1\linewidth]{Images/motor.jpg}
+			\label{fig:pinhole_small_close}
+		\end{minipage}
+	}
+	\caption{Battery and Motor}
+	\label{fig:Battery and Motor}
+\end{figure}
+%%%%%%%%%%%%%%%Material Choice%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Material}
+\subsubsection{EPP Foam}
+The most commonly used material in small size drones is EPP foam. Compared with EPO and EPS, it is more flexible and can withstand the impact during belly landing. EPP foam has higher density, but this is compensated by our aerodynamics. Therefore, we decided that we use EPP foam as our material to build fuselage, wing, and tail. The strength and density of the material is listed in Table \ref{tab:EPP Foam} using data in literature \cite{Frederick1995}.
+\begin{table}[ht]
+\centering
+\begin{tabular}{|l|r|r|r|r|}\hline
+Density $\rho_{EPP}$ ($kg/m^3$)& 20 & 44 & 60 & 80 \\\hline
+Yield Strength $\sigma_{EPP}$ $Mpa$ & 2.4 & 7.7 & 10.0 & 12.1\\\hline
+\end{tabular}
+\caption{\label{tab:EPP Foam}EPP Foam Density and Strength}
+\end{table}
+\subsubsection{Carbon Fiber Tube/Rod}
+Carbon fiber tubes are used as after fuselage, wing spar and tail rod. The carbon fiber we use is the STD FC fabric. The material property is summarized in Table \ref{tab:carbon_fiber}.
+\begin{table}[ht]
+\centering
+\begin{tabular}{|l|r|r|r|r|}\hline
+Type & Young's Modules $E(Ga)$ & Poisson's Ratio & Yield Strength (Mpa) \\\hline
+STD FC fabric &70  & 0.1 & 570\\\hline
+\end{tabular}
+\caption{\label{tab:carbon_fiber}Carbon Fiber Strength}
+\end{table}
+\subsubsection{Adhesive Choice}
+Since we have our fuselage spar and tail glued on our UAV, the choice of adhesive is important. In our design, we use the BSI Super-Gold Cyanoacrylate Gap Fill Foam Safe glue. This type of glue can provide strong adhesive force without corroding the foam. 
+%%%%%%%%%%%%%%instrument %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Autopilot}
+The autopilot module we use in our UAV design is the pixhawk autopilot, as shown in Figure \ref{fig:pixhawk_autopilot}. 
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.3\textwidth]{Images/pixhawk.jpg}
+\caption{\label{fig:pixhawk_autopilot}Pixhawk Autopilot}
+\end{figure}
+\subsection{UAV Geometry and Weight Summary}
+The UAV key geometry and weight properties are summarized in the table \ref{table:uav_key_geometry} and \ref{table:uav_inetia} respectively. UAV geometry and inertia are directly measured by CATIA built-in measurement tools.
+\begin{table}[!htb]
+	%% increase table row spacing, adjust to taste
+	\renewcommand{\arraystretch}{1.3}
+	% if using array.sty, it might be a good idea to tweak the value of
+	% \extrarowheight as needed to properly center the text within the cells
+	\caption{\label{tab:dp}UAV Key Geometry}
+	\label{table:uav_key_geometry}
+	\centering 
+	%% Some packages, such as MDW tools, offer better commands for making tables
+	%% than the plain LaTeX2e tabular which is used here.
+	\begin{tabular}{|l|r|l|r|}
+		\hline
+		Wing Span $b$ (m) & 1.7 & Tail Flat Plate Thickness(m)& 0.01 \\
+		\hline
+        Wing Aspect Ratio $AR_W$ & 7 &  $h$ & 0.38\\
+		\hline
+        NACA Wing Airfoil & 4412& Horizontal Tail Incidence $i_t$(deg) & 2\\
+		\hline  
+        Main Wing Area $S_W$ ($m^2$) & 0.41& $h_{nwb}$ & 0.25\\
+		\hline  
+        Wing Spar Length $L_W$ (m) & 1.4 & Wing Spar Diameter $r_{W,1}$,$r_{W,2}$ &0.02,0.017\\
+		\hline
+		Fuselage Wetted Area $S_{f,wet}$ ($m^2$) & 0.32 & $V_H$ & 0.71\\
+		\hline
+        Fuselage Length $L_f$ (m) & 0.5 &$\bar{V}_H$ &0.73\\
+		\hline
+		Fuselage Height $H_f$ (m)& 0.2 &$V_v$ &0.028\\
+		\hline
+		Fuselage Width $W_f$ (m) & 0.18 & $\bar{V}_v$ &0.029\\
+        \hline
+		Fuselage Spar Length $L_f$ (m) & 1.08 & Fuselage Spar Diameter $r_{f,1}$,$r_{f,2}$ &0.03,0.028\\
+		\hline
+		Vertical Tail Height $H_V$(m)& 0.22&Horizontal Tail Area $S_{HT}$ ($m^2$)&0.075\\
+		\hline
+		Vertical Tail Chord $\bar{c}_V$(m)& 0.13 &Vertical Tail Area $S_{VT}$ ($m^2$)&0.025\\
+		\hline
+		Elevator Area $S_H$ ($m^2$)&0.02& $S_H/S_{HT}$ &0.26 \\
+		\hline
+ 		Rudder Area  $S_R$($m^2$)& 0.004&$S_R/S_{VT}$&0.16\\
+		\hline       
+        Aileron Area $S_A$ ($m^2$)& 0.026& $S_A/S_W$ & 0.063\\
+		\hline    
+        $l_t$ (m)& 0.95& $Z_F$(m)& -0.12\\
+		\hline  
+        Tail Rod Height and Width $h_1$,$h_1$(m) & 0.003,0.003 & Horizontal Tail Rod Length  $L_H$ (m)&0.25\\ 
+        \hline  
+        Horizontal Tail Chord $\bar{c}_H$(m) & 0.15 & Vertical Tail Rod Length  $L_V$(m) &0.13\\ 
+        \hline  
+	\end{tabular}
+\end{table}
+
+\begin{table}[!htb]
+	%% increase table row spacing, adjust to taste
+	\renewcommand{\arraystretch}{1.3}
+	% if using array.sty, it might be a good idea to tweak the value of
+	% \extrarowheight as needed to properly center the text within the cells
+	\caption{\label{tab:dp}UAV Inertia Property}
+	\label{table:uav_inetia}
+	\centering 
+	%% Some packages, such as MDW tools, offer better commands for making tables
+	%% than the plain LaTeX2e tabular which is used here.
+	\begin{tabular}{|l|r|l|r|}
+		\hline
+		$m_{gross}(kg)$  & 2.94 & $m_{fuselage}(kg)$  & 0.56\\
+		\hline
+		$I_{xx}(kgm^2)$ & 0.184& $m_{wing}(kg)$ & 0.7\\
+		\hline
+        $I_{yy}(kgm^2)$ &0.208& $m_{tail}(kg)$ &0.1\\
+		\hline
+		$I_{zz}(kgm^2)$&0.366&$m_{payload}(kg)$ &0.26\\
+		\hline
+		$I_{xy}(kgm^2)$ & 0.000 & $m_{battery}(kg)$ &0.96\\
+		\hline
+		$I_{yz}(kgm^2)$& 0.007 &$m_{motor,propeller}(kg)$ & 0.14 \\
+		\hline
+		$I_{zx}(kgm^2)$& 0.000 & $m_{misc}(kg)$ &0.22\\
+		\hline     
+	\end{tabular}
+\end{table}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Performance Analysis%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
+\section{Performance Analysis}
+In this section, performance analysis is performed given the UAV design in the previous section. The performance analysis includes overall flight performance, aircraft stability analysis, propulsion analysis, and structural analysis.
+\subsection{Aerodynamics}
+\subsubsection{NACA 4412 Airfoil Aerodynamics}
+For small remote control/auto-piloted drone with a cruise speed ranges from 40-60km/h, NACA 4412 airfoil is recommended in literature\cite{Rabbey,Sadraey2009}. The corresponding Reynolds number ranges from $2.1\times 10^5$ to $3.2 \times 10^5$. The airfoil aerodynamic characteristics was obtained from XFOIL application given the above Reynolds number in Figure \ref{fig:airfoil_RE21} and \ref{fig:airfoil_RE32}.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=1\textwidth]{Images/airfoilNACA4412.pdf}
+\caption{\label{fig:airfoil_RE21}Aerodynamic Characteristics of NACA 4412 at $Re = 2.1 \times 10^5$}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=1\textwidth]{Images/airfoilNACA4412_1.pdf}
+\caption{\label{fig:airfoil_RE32}Aerodynamic Characteristics of NACA 4412 at $Re = 3.2 \times 10^5$}
+\end{figure}
+
+\begin{table}[h]\label{TAB:airfoildataRe21}
+\centering
+\begin{tabular}{l|r|r}
+& $Re = 2.1 \times 10^5$ & $Re = 3.2 \times 10^5$\\\hline
+Lift slope $a_0$ (/deg)& 0.1064 & 0.097\\
+Zero Lift AOA $\alpha_0$ (deg)& -4.15 & -4.59\\
+Minimum drag coefficient $C_{dmin}$ & 0.0097& 0.0083
+\end{tabular}
+\caption{\label{tab:widgets}Airfoil NACA 4412 Aerodynamics Data at $Re = 2.1 \times 10^5$}
+\end{table}
+In this project, NACA 4412 is chosen as the airfoil. The moment coefficient is measured at quarter chord. 
+%%%%%%%%%%%%%%%%%%Main Wing Lift And Drag%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Main Wing Lift And Drag}
+The main wing geometry is in Figure \ref{fig:Wing_planform}. Our main wing is straight and rectangular with $b=1.7m$ and $AR=6$. Using 3D wing lift theory\cite{AndersonJr2010}, we have the following formula to calculate  wing lift and induced drag for high aspect ratio straight wing:
+\begin{equation}\label{eq:wing lift}
+a = \frac{a_0}{1+a_0/\pi AR}
+\end{equation}
+where $a$ and $a_0$ are lift slope of wing and airfoil respectively. The span efficiency factor $e=0.85$, as stated in literature\cite{Sadraey2009}. The induced drag coefficient is as follows:
+\begin{equation}\label{eq:wing induced drag}
+k_{C_L}=\frac{1}{1+\pi AR e}
+\end{equation}
+
+The wing lift and induced drag aerodynamic characteristics are given in Table \ref{tab:wing lift and induced drag}
+
+\begin{table}\label{TAB:wing lift and induced drag}
+\centering
+\begin{tabular}{l|r|r}
+& $Re = 2.1 \times 10^5$ & $Re = 3.2 \times 10^5$\\\hline
+Wing Lift slope $a$ (/deg)& 0.083 &  0.078\\
+Zero Lift AOA $\alpha_0$ (deg)& -4.59 & -5.09\\
+Induced Drag coefficient $k_{CLw}$ & 0.053& 0.053
+\end{tabular}
+\caption{\label{tab:wing lift and induced drag}Main Wing Lift and Induced Drag}
+\end{table}
+Our drone cruise speed is 40-60km/h, the chord length $\bar{c}=0.24$, the estimated wing Reynolds Number $Re_{w} = 2.1-3.2\times 10^5$. From reference \cite{Sadraey2009}, we can make the assumption that the flow over our drone is mostly laminar. The drone flies far below the speed of sound so we assume $M=0$ to ignore comprehensibility effect. The formulas to calculate wing drag are as follows:
+\begin{equation}\label{eq:wing drag calculation}
+\begin{aligned}
+& C_{D_{Ow}}=C_{f_{W}}f_{tC_{w}}f_M(\frac{S_{wet_w}}{S})(\frac{C_{d_{min_w}}}{0.004})^{0.4}\\
+& C_f=\frac{1.327}{\sqrt{Re}}, f_M=1-008M^{1.45}, f_{tc}=1+2.7(\frac{t}{c})_{max}+100(\frac{t}{c})^4_{max}\\
+& S_{wet}=2[1+0.5(\frac{t}{c})_{max}]bc
+\end{aligned}
+\end{equation}
+where $C_{d_{min_w}}$ is the minimum value of airfoil drag coefficient on in the drag Zero lift wing drag can be obtained by Eq.(\ref{eq:wing drag calculation}). By assuming incomprehensibility, we have $f_M=1$. Wing geometry is in Figure \ref{fig:Wing_planform}.The wing area is used as the reference area for the aircraft. The wetted area is the wing area without the central fuselage section as show in Figure \ref{fig:Wing_planform}. The wing geometry when calculating drag is in Table \ref{tab:wing wetted area}. The zero-lift wing drag is given in Table \ref{tab:wing zero-lift drag}.
+\begin{figure}[h]
+\centering
+\includegraphics[width=1\textwidth]{Images/wingassemble.pdf}
+\caption{\label{fig:Wing_planform}Wing Platform}
+\end{figure}
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|r|r}\hline
+Wing Area ($m^2$)& 0.41 \\\hline
+Form Factor $f_{tc}$ & 1.34 \\\hline
+Wing Wetted Area ($m^2$)& 0.78 \\\hline
+\end{tabular}
+\caption{\label{tab:wing wetted area}Wing Wetted Area and Form Factor}
+\end{table}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{l|r|r}
+& $Re = 2.1 \times 10^5$ & $Re = 3.2 \times 10^5$\\\hline
+$CD_{0w}$& 0.010 &  0.008\\
+\end{tabular}
+\caption{\label{tab:wing zero-lift drag}Main Wing Zero-Lift Drag}
+\end{table}
+
+\subsubsection{Fuselage Drag}
+We assume that the fuselage produce no lift during flight. Fuselage zero lift drag is obtained in a similar fashion as wing drag. The difference lies in the form factor used. Fuselage usually has strong separation so we assume full turbulent flow to get a conservative result\cite{Sadraey2009}. Our fuselage is mostly square in cross section, so the following formula \cite{Sadraey2009} is used to get the equivalent diameter:
+\begin{equation}\label{eq:equivalent diameter}
+D_e = 1.3\frac{(a\times b)^{0.625}}{(a+b)^{0.25}}
+\end{equation}
+where $a$ and $b$ are the width and height of cross section. The formula to calculate fuselage drag is as follows\cite{Sadraey2009}:
+\begin{equation}\label{eq:fuselage drag}
+\begin{aligned}
+& C_{D_{of}}=C_ff_{LD}f_M\frac{S_{f,wet}}{S}\\
+& C_f=\frac{0.455}{[log_{10}(Re)]^{2.58}},f_{LD}=1+\frac{60}{(L/D_e)^3}+0.0025(\frac{L}{D_e}), f_M=1-0.08M^{1.45}
+\end{aligned}
+\end{equation}
+
+\begin{figure}
+\centering
+\includegraphics[width=1\textwidth]{Images/fuselage_assemble.pdf}
+\caption{\label{fig:Fuselage_Geometry}Fuselage Geometry}
+\end{figure}
+
+where we have $f_M=1$ as our low speed assumption. The $L$ is the fuselage length, and the $D_e$ is the fuselage equivalent diameter. Reynolds number $Re$ used in Eq. (\ref{eq:fuselage drag}) is calculated using $L$ as the characteristic length. The drag of fuselage is the sum of the front box part and the rear tube structure part.The approximated fuselage geometry is in Figure \ref{fig:Fuselage_Geometry}. For 40km/h and 60km/h cruise speed, we have the following fuselage drag coefficient:
+
+\begin{table}
+\centering
+\begin{tabular}{|l|r|r|}\hline
+& Front Fuselage& Rear Fuselage\\\hline
+Equivalent Diameter ($m$)& 0.207 & 0.03\\\hline
+Form Factor $f_{L,D}$ & 5.28 & 1.07\\\hline
+Fuselage Wetted Area ($m^2$)& 0.32& 0.0613\\\hline
+\end{tabular}
+\caption{\label{tab:Fuselage wetted area}Fuselage Wetted Area and Form Factor}
+\end{table}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{l|r|r}
+& $V_{cruise}=40km/h$ & $V_{cruise}=60km/h$ \\\hline
+$Re_{Front}(\times 10^5)$  & 3.78 &  5.68\\
+$CD_{0,Front}$ & 0.023 &  0.021\\\hline
+$Re_{REAR}(\times 10^5)$  & 5.97 &  8,96\\
+$CD_{0,REAR}$ & 0.001 &  0.001\\\hline
+$CD_{0,f}$ & 0.024 &  0.022\\
+\end{tabular}
+\caption{\label{tab:fuselage drag}Fuselage Zero-Lift Drag}
+\end{table}
+
+\subsubsection{Tail Aerodynamics}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{Images/Tailassumble.pdf}
+\caption{\label{fig:Tail_planform}Tail Platform}
+\end{figure}
+Tail dimensions are shown in Figure \ref{fig:Tail_planform}.
+Horizontal and vertical tail are flat plate with no camber, so we assume their lift slope is $a_0 = 2\pi /rad$ and $\alpha_0 = 0$. The dimensions are listed in Table \ref{tab:tail parameters}. Horizontal tail installation angle is chosen so that the aircraft will have zero elevator deflection angle at 55km/h cruise speed to maintain a level flight. Tail lift and induced drag are obtained by 3D wing lift theory from Eq.(\ref{eq:wing lift}) and Eq.(\ref{eq:wing induced drag}). We followed the same step in Eq.(\ref{eq:wing drag calculation}) to get horizontal and vertical tail skin friction drag. We assume that the tail is totally immense in  the flow so the wetted area equals the total exposed area. The tail induced drags are normalized with respect to wing reference area, so we have the following:
+\begin{equation}\label{eq:tail normalization}
+\begin{aligned}
+& k_{CL,t} = k_{CL}\frac{S_t}{S}\\
+\end{aligned}
+\end{equation}
+
+The flow arriving at tail will be deflected by the main wing. Using following formula\cite{Sadraey2009}, the rate of deflection $\frac{\epsilon}{\alpha}$ can obtained.
+\begin{equation}\label{eq:flow deflection}
+\begin{aligned}
+& \frac{\epsilon}{\alpha} = 4.44(K_AK_{taper}K_H\sqrt[]{\cos\lambda_{1/4c}})^{1.19}\\
+& K_A = \frac{1}{AR}-\frac{1}{1+AR^{1.7}}, K_{taper} = \frac{10-3\lambda}{7}, K_H = (1-\frac{h_H}{b})/(\frac{2l_H}{b})^{(1/3)}
+\end{aligned}
+\end{equation}
+For our drone, the straight rectangular gives $\lambda = 1$. Another important aerodynamic effect of the wing on the tail is the dynamic pressure deficit ratio $\eta_t$.
+\begin{equation}\label{eq: dynamic pressure ratio}
+\eta_t = U^2_{wake}/U^2_{\inf}
+\end{equation}
+where $U_{wake}$ and $U_{\inf}$ are wing wake and free stream velocity respectively. For T tail aircraft such as our drone, literature\cite{Sadraey2012} suggest that $\eta_t=0.95$ because the drone has a high wing. The tail aerodynamic characteristics are summarized in Table \ref{tab:tail aerodynamic parameters}.We only calculate the drag coefficient at 40km/h to give a conservative estimate because the tail drag change is small relative to wing and fuselage drag. There is no $k_{CLt}$ for vertical tail because in straight level flight it creates no lift and induced drag. The wing won't affect the AOA at vertical tail since it is placed perpendicular to the wing. This means $\frac{\epsilon}{\alpha}=0$ for vertical tail.
+
+\begin{table}
+\centering
+\begin{tabular}{l|r|r}
+& Horizontal Tail & Vertical Tail \\\hline
+a(/$\deg$) & 0.062 &  0.084\\
+CD0 & 0.003&  0.002\\
+$k_{CLt}$ & 0.0121&  -\\
+$\frac{\epsilon}{\alpha}$ & 0.34&  -\\
+$\eta_t$ & 0.95 & 0.95\\
+\end{tabular}
+\caption{\label{tab:tail aerodynamic parameters}Horizontal and Vertical Tail Aerodynamic Characteristics}
+\end{table}
+According to literature\cite{Sadraey2012}, With tail size and shape determined, we have the following total lift coefficient on the aircraft:
+\begin{equation}
+\begin{aligned}
+& C_L = C_{L\alpha}\alpha\\
+& C_{L\alpha} = a(1+\frac{S_{ht}}{S}a_{ht}\eta_t(1-\frac{\epsilon}{\alpha})), \alpha = \alpha_{w}-\frac{a_{ht}}{a}\frac{S_{ht}}{S}(i_t+\epsilon_0)\\
+\end{aligned}
+\end{equation}
+where $a$ and $a_{ht}$ are the lift slopes of wing and horizontal tail respectively. Installation angle $i_t = 2.2deg$. The initial down-wash angle $\epsilon_0=\frac{\epsilon}{\alpha}\alpha_{w,trim}$, with $\alpha_{w,trim}$ the level flight wing trim angle of attack.
+%%%%%%%%%%%%%%%%%%%%%%%%%%Overall Level Flight Performance%%%%%%%%%%%%%%%%%%%%
+\subsection{Overall Level Fight Performance}
+
+The overall aerodynamic performance is as follows
+\begin{equation}
+\begin{aligned}
+& C_{D0} = C_{D0,w}+C_{D0,f}+C_{D0,ht}+C_{D0,vt},C_{L} = C_{L \alpha} \alpha\\
+& C_{D} = C_{D0}+k_{CL}C_{L}^2\\
+\end{aligned}
+\end{equation}
+
+\begin{table}
+\centering
+\begin{tabular}{l|c|c|}
+Symbol & $RE = 2.1 \times 10^5$ & $RE = 3.2 \times 10^5$ \\\hline
+$C_{D0}$ & 0.038 & 0.035\\
+$k_{CL}$ & 0.073 & 0.073\\
+$C_{L \alpha}$ (1/deg)& 0.08 & 0.08\\
+$V_{op}$ (km/h)& 45 & 45 \\
+$V_{stall}$ (km/h)& $28^{\star}$& $28^{\star}$ \\
+${L/D}_{max}$ & 9.5 & 9.5 \\
+\end{tabular}
+\caption{\label{tab:Overall Aerodynamics }Aircraft Overall Aerodynamics Characteristics\\
+$^{\star}$ means that the stall speed is estimated by setting $C_{L,max}=1.2$}
+\end{table}
+
+Together with estimated weight $m=2.94$ in Table \ref{table:uav_inetia} and Table\ref{tab:Overall Aerodynamics }, we can plot the thrust required at different cruise speed as follows:
+\begin{figure}[ht]
+\centering
+\includegraphics[width=1\textwidth]{Images/level_flight_performance.pdf}
+\caption{\label{fig:thrust_required}Lift to Drag Ratio(Left). Thrust Required at Different Airspeed (Right)}
+\end{figure}
+From Figure \ref{fig:thrust_required} , the minimum thrust required happens at 45km/h. The minimum thrust required is 3N.
+%%%%%%%%%%%%%%%%%%%%%%%%%%Overall Turn Performance%%%%%%%%%%%%%%%%%%%%
+\subsection{Overall Turn Performance}
+\subsubsection{Maximum Turing Rate}
+Maximum turning rate is given as follows:
+\begin{equation}
+\omega_{max} = g\sqrt[]{\frac{\rho}{W/S}(\frac{T/W}{2k_{C_L}}-\sqrt[]{\frac{C_{D0}}{k_{C_L}}})}
+\end{equation}
+The maximum turning rate at cruise flight $V$ =45km/h given maximum thrust available $T_{max}=8.5N$is $\omega_{max} = 1.47rad/s $
+\subsubsection{Minimum Turing Radius}
+Minimum turning radius is given as follows:
+\begin{equation}
+R_{min}=\frac{4k_{C_L}(W/S)}{g\rho(T/W)\sqrt[]{1-4k_{C_L}\frac{C_{D0}}{(T/W)^2}}}
+\end{equation}
+The maximum turning rate at cruise flight $V$ =45km/h given maximum thrust available $T_{max}=8.5N$ is $R_{min}= 6.23m $
+Therefore, based on the minimum turning radius available, our choice of 17m turning radius in mission plan is reasonable.
+\subsubsection{V-n Diagram}
+The V-n Diagram is show in Figure \ref{fig:Vn_diagram}. In the estimation, we use $C_{Lmax,+} = 1.2$ and $C_{Lmax,-} = -0.7$ as the positive and negative stall lift coefficient. $n_{+}= 4$ and $n_{-}= 2.5$ are the positive and negative extreme load factor allowed by structure. The maximum cruise speed is 78km/h. 
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.5\textwidth]{Images/V_n.pdf}
+\caption{\label{fig:Vn_diagram}V-n Diagram}
+\end{figure}
+\subsection{Steady Turn at End-turn Phase}
+Our aircraft will perform many turns at end-turn phase. According to our mission plan, our turning radius is 17m, and cruise speed is 45km/h. The resulting steady turn analysis is available in Table \ref{tab:steady_turn}.
+\begin{table}[h]
+\centering
+\begin{tabular}{l|c|}
+Turning Lift Coefficient & 1\\
+\hline
+Turning Drag Coefficient & 0.113\\
+\hline
+Turning Load Factor& 1.37 \\
+\hline
+Banking angle (Deg) &43\\
+\hline
+Time to turn 180 Deg (s)& 4.27\\
+\end{tabular}
+\caption{\label{tab:steady_turn}Steady Turn Performance}
+\end{table}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%stability analysis%%%%%%%%%%%%%%%%%%%
+\subsection{Stability Analysis}
+Literature\cite{Sadraey2012} suggests the following  stability requirements for a well behaved fixed wing aircraft is listed in Table \ref{tab:Statics stability requirements}. These requirements will serve as reference in evaluating our design.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{l|r|r}
+Stability derivatives& Symbol & Value\\\hline
+Static Margin & $K_n$ &  0.1 $\sim$ 0.3\\
+Static Longitudinal Stability& $C_{m \alpha}$&  -0.3 $\sim$ -1.5\\
+Dynamic Longitudinal Stability& $C_{m q}$&  -5 $\sim$ -40\\
+Static Directional Stability & $C_{n \beta}$&  0.05 $\sim$  0.4\\
+Dynamic Directional Stability & $C_{n r}$&  -0.1 $\sim$ 1 \\
+\end{tabular}
+\caption{\label{tab:Statics stability requirements}Aircraft Static Stability Requirements}
+\end{table}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%Longitudinal Stability%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Longitudinal Stability}
+Based on the measurement of center of mass position, and the tail parameters of the UAV in Table \ref{table:uav_key_geometry} , the aircraft longitudinal motion property is shown in Figure \ref{fig:wing_body_tail_pitching_moment}, with the parameters listed as well.We determine the static margin using the following equations:
+
+\begin{figure}
+\centering
+\includegraphics[width=1\textwidth]{Images/wing_body_tail_pitching_moment.jpg}
+\caption{\label{fig:wing_body_tail_pitching_moment}Wing Body Tail Pitching Moment}
+\end{figure}
+
+\begin{equation}\label{eq:static margin}
+\begin{aligned}
+& C_{L \alpha} = a_w(1+\frac{a_tS_{HT}}{aS}(1-\frac{\partial \epsilon}{\partial \alpha}))\\
+& h_n = h_{nwb}+\frac{1}{C_{L\alpha}}(\bar{V}_H\eta_t a_t\frac{S_{ht}}{S}-\frac{\partial C_{mp}}{\partial \alpha}), K_n = h_n-h\\
+& C_{m \alpha} = C_{L\alpha}(h-h_{nwb})-\bar{V}_H\eta_ta_t\frac{S_{ht}}{S}+\frac{\partial C_{mp}}{\partial\alpha}\\
+& C_{mq,tail} = -2\frac{a_tV_Hl_t}{\bar{c}},C_{mq} \approx C_{mq,tail}\\
+& C_{m0} = C_{mw}+a_t\bar{V}_H \eta_t (it+\epsilon)(1-\frac{a_tS_{HT}}{aS} \eta_t(1-\frac{\partial \epsilon}{\partial \alpha}))+C_{mp0}
+\end{aligned}
+\end{equation}
+where $\frac{C_{mp}}{\partial\alpha}=0$, $h = 0.38$,$h_{nwb} = 0.25$, and $\eta_t=0.95$. Longitudinal stability results are shown in Table 
+
+\begin{table}[h]
+\centering
+\begin{tabular}{l|r|r}
+Stability derivatives& Symbol & Value \\\hline
+Total Lift Slope (/rad) & $C_{L \alpha} $& 5.22\\
+Static Margin & $K_n$ &  0.18\\
+Static Longitudinal Stability& $C_{m \alpha}$&  -0.96\\
+Dynamic Longitudinal Stability & $C_{mq}$&  -19.73\\
+Neutral Point& $h_n$ & 0.56\\
+Zero AOA Pitching Moment& $C_{m0}$& 0.19\\
+\end{tabular}
+\caption{\label{tab:Longitudinalstability}Aircraft Longitudinal Stability}
+\end{table}
+From Table \ref{tab:Longitudinalstability}, we can see that all the stability static derivatives falls into the recommended value. Therefore, our  design gives a reasonable aircraft static and dynamics stability characteristics. Figure \ref{fig:pitch_moment_alpah} shows the pitching moment vs $\alpha$ curve.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.6\textwidth]{Images/pitching.jpg}
+\caption{\label{fig:pitch_moment_alpah}Pitching Moment VS $\alpha$}
+\end{figure}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Lateral Stability%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Lateral Static Stability}
+Lateral stability is analyzed by the following 4 formulas in Eq.(\ref{eq: Lateral Static Stability}). The results are in Table \ref{tab:Lateral stability}.
+\begin{equation}\label{eq: Lateral Static Stability}
+\begin{aligned}
+& \frac{l_F}{b}=\hat{l}_F, \frac{z_F}{b}=\hat{z}_F\\
+& C_{n,F \beta}  = \eta_{vt}\frac{S_{vt}}{S} \frac{l_F}{b} a_{vt}(1-\frac{\partial \sigma}{\partial \beta}), C_{l \beta}  = -\frac{z_F}{b}\frac{S_{vt}}{S}\eta_{vt}a_{vt}(1-\frac{\partial \sigma}{\partial \beta})\\
+& C_{nr}  = -\eta_{vt} a_{vt} V_v (2\hat{l}_F+\frac{\hat{\partial \sigma}}{\partial \hat{r}}),C_{lr}  =\eta_{vt} a_{vt} \frac{S_{VT}}{S} \frac{z_F}{b} (2\hat{l}_F+\frac{\partial \hat{\sigma}}{\partial \hat{r}})
+\end{aligned}
+\end{equation}
+where $\eta_{vt}=0.85$,$\frac{\hat{\sigma}}{\hat{r}}\approx 0$, and $\frac{\partial \sigma}{\partial \beta}\approx 0$. 
+
+\begin{table}
+\centering
+\begin{tabular}{l|r|r}
+Stability derivatives& Symbol & Value\\\hline
+Static Directional Stability & $C_{n \beta}$&  0.14\\
+Dynamic Directional Stability & $C_{nr}$ &  -0.12\\
+Static Directional Stability & $C_{n \beta}$&  0.104\\
+Static Rolling Stability & $C_{l \beta}$ & 0.0173\\
+Dynamic Rolling Stability & $C_{l r}$ & -0.0192\\
+\end{tabular}
+\caption{\label{tab:Lateral stability}Aircraft Lateral Stability}
+\end{table}
+
+If an aircraft is generally lateral stable, the following formula must give a positive result:
+\begin{equation}\label{eq:General_lateral_Stability}
+C_{l\beta}C_{nr}-C_{l r}C_{n \beta}=0.00039>0
+\end{equation}
+Therefore, from Eq.(\ref{eq:General_lateral_Stability}), our UAV is lateral stable. By comparing results form Table \ref{tab:Statics stability requirements} and \ref{tab:Lateral stability}, we conclude that our UAV is well behaved in lateral motion. 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%AVL analysis%%%%%%%%%%%%%%%%%%%
+\subsection{AVL Aerodynamics Analysis}
+%%% Joshua, this is your part.
+Athena Vortex Lattice (AVL) tool uses vortex lattice method for aerodynamic and flight-dynamic analysis. Vortex lattice method assumes incompressible, irrotational and inviscid flow, limiting it to calculate lift and induced drag only. The geometry modelled in AVL includes only the main wing, horizontal tail and vertical tail of the aircraft. Input parameters are mass, center of mass location, and inertias about the center of mass location. The AVL geometry plot of the aircraft is shown in Figure \ref{fig:geo} below, which shows the chord at each defined section, as well as the vortex lattice. 
+
+\begin{figure}[!htb]
+\centering 
+\includegraphics[width=0.7\columnwidth,trim={0cm 0cm 0 5cm},clip]{Images/geometry.pdf} 
+\caption[AVL UAV Geometry]{AVL UAV Geometry}% The text in the square bracket is the caption for the list of figures while the text in the curly brackets is the figure caption
+\label{fig:geo} 
+\end{figure}
+
+Aerodynamic analysis is done for 8 different cases to determine the lift distribution and find the control and stability derivatives. For each case, the main wing and horizontal tail lift coefficients are shown in one plot and the Trefftz-Plane and loading in another plot. Loading shows the net forces acting on the aerodynamics surfaces. The definitions of cl and perpendicular-cl (clT) are as follows for the Trefftz-Plane are as follows:
+
+\begin{equation}\label{eq: Trefftz-Plane axis labels}
+\begin{aligned}
+& cl   =  \frac{2 L'}{\rho V^2  c}\\
+& clT  =  \frac{2 L'}{\rho V_T^2  c}\\
+\end{aligned}
+\end{equation}
+where
+
+L'  is the lift/span loading
+
+$\rho$ is the density
+
+V  is the freestream speed
+
+$V_{T}$  =  V cos(sweep) and "sweep" is the local sweep angle of the surface's quarter-chord line
+
+c is the chord
+\begin{equation}\label{eq: Trefftz-Plane axis additional label}
+cl\ c/C_{ref}  =  \frac{2 L'}{\rho V^2 C_{ref}}\\
+\end{equation}
+where
+
+$C_{ref}$  is the reference chord used to define pitching moment ($C_{m}$)
+
+\vspace{5mm} %5mm vertical space
+
+Case 1: V = 12.5 m/s, Angle of attack = 3.2\textsuperscript{o}, 0 pitching moment
+
+Case 2: V = 12.5 m/s, Banking angle = 43.167\textsuperscript{o}, 0 rolling moment, Yaw rate = 15\textsuperscript{o}/s
+
+Case 3: V = 12.5m/s, 1\textsuperscript{o} aileron deflection
+
+Case 4: V = 12.5m/s, 1\textsuperscript{o} elevator deflection
+
+Case 5: V = 12.5m/s, 1\textsuperscript{o} rudder deflection
+
+Case 6: V = 12.5m/s, p = 1\textsuperscript{o}/s
+
+Case 7: V = 12.5m/s, q = 1\textsuperscript{o}/s
+
+Case 8: V = 12.5m/s, r = 1\textsuperscript{o}/s
+
+\begin{figure}[!htb]
+\centering 
+\includegraphics[width=0.8\columnwidth,trim={3cm 7.5cm 3cm 7.5cm},clip]{Images/case1_lift.pdf} 
+\caption[Case 1 - Lift Coefficient]{Case 1 - Lift Coefficient}% The text in the square bracket is the caption for the list of figures while the text in the curly brackets is the figure caption 
+\end{figure}
+\begin{figure}[!htb]
+\centering 
+\includegraphics[width=0.8\columnwidth,trim={0cm 10cm 0cm 0cm},clip]{Images/case1_print.pdf} 
+\caption[Case 1 - Trefftz-Plane and Loading]{Case 1 - Trefftz-Plane and Loading}% The text in the square bracket is the caption for the list of figures while the text in the curly brackets is the figure caption 
+\end{figure}
+
+\begin{figure}[!htb]
+\centering 
+\includegraphics[width=0.8\columnwidth,trim={3cm 7.5cm 3cm 7.5cm},clip]{Images/case2_lift.pdf} 
+\caption[Case 2 - Lift Coefficient]{Case 2 - Lift Coefficient}% The text in the square bracket is the caption for the list of figures while the text in the curly brackets is the figure caption 
+\end{figure}
+\begin{figure}[!htb]
+\centering 
+\includegraphics[width=0.8\columnwidth,trim={0cm 10cm 0cm 0cm},clip]{Images/case2_print.pdf} 
+\caption[Case 2 - Trefftz-Plane and Loading]{Case 2 - Trefftz-Plane and Loading}% The text in the square bracket is the caption for the list of figures while the text in the curly brackets is the figure caption 
+\end{figure}
+
+\begin{figure}[!htb]
+\centering 
+\includegraphics[width=0.8\columnwidth,trim={3cm 7.5cm 3cm 7.5cm},clip]{Images/case3_lift.pdf} 
+\caption[Case 3 - Lift Coefficient]{Case 3 - Lift Coefficient}% The text in the square bracket is the caption for the list of figures while the text in the curly brackets is the figure caption 
+\end{figure}
+\begin{figure}[!htb]
+\centering 
+\includegraphics[width=0.8\columnwidth,trim={0cm 10cm 0cm 0cm},clip]{Images/case3_print.pdf} 
+\caption[Case 3 - Trefftz-Plane and Loading]{Case 3 - Trefftz-Plane and Loading}% The text in the square bracket is the caption for the list of figures while the text in the curly brackets is the figure caption 
+\end{figure}
+
+\begin{figure}[!htb]
+\centering 
+\includegraphics[width=0.8\columnwidth,trim={3cm 7.5cm 3cm 7.5cm},clip]{Images/case4_lift.pdf} 
+\caption[Case 4 - Lift Coefficient]{Case 4 - Lift Coefficient}% The text in the square bracket is the caption for the list of figures while the text in the curly brackets is the figure caption 
+\end{figure}
+\begin{figure}[!htb]
+\centering 
+\includegraphics[width=0.8\columnwidth,trim={0cm 10cm 0cm 0cm},clip]{Images/case4_print.pdf} 
+\caption[Case 4 - Trefftz-Plane and Loading]{Case 4 - Trefftz-Plane and Loading}% The text in the square bracket is the caption for the list of figures while the text in the curly brackets is the figure caption 
+\end{figure}
+
+\begin{figure}[!htb]
+\centering 
+\includegraphics[width=0.8\columnwidth,trim={3cm 7.5cm 3cm 7.5cm},clip]{Images/case5_lift.pdf} 
+\caption[Case 5 - Lift Coefficient]{Case 5 - Lift Coefficient}% The text in the square bracket is the caption for the list of figures while the text in the curly brackets is the figure caption 
+\end{figure}
+\begin{figure}[!htb]
+\centering 
+\includegraphics[width=0.8\columnwidth,trim={0cm 10cm 0cm 0cm},clip]{Images/case5_print.pdf} 
+\caption[Case 5 - Trefftz-Plane and Loading]{Case 5 - Trefftz-Plane and Loading}% The text in the square bracket is the caption for the list of figures while the text in the curly brackets is the figure caption 
+\end{figure}
+
+\begin{figure}[!htb]
+\centering 
+\includegraphics[width=0.8\columnwidth,trim={3cm 7.5cm 3cm 7.5cm},clip]{Images/case6_lift.pdf} 
+\caption[Case 6 - Lift Coefficient]{Case 6 - Lift Coefficient}% The text in the square bracket is the caption for the list of figures while the text in the curly brackets is the figure caption 
+\end{figure}
+\begin{figure}[!htb]
+\centering 
+\includegraphics[width=0.8\columnwidth,trim={0cm 10cm 0cm 0cm},clip]{Images/case6_print.pdf} 
+\caption[Case 6 - Trefftz-Plane and Loading]{Case 6 - Trefftz-Plane and Loading}% The text in the square bracket is the caption for the list of figures while the text in the curly brackets is the figure caption 
+\end{figure}
+
+\begin{figure}[!htb]
+\centering 
+\includegraphics[width=0.8\columnwidth,trim={3cm 7.5cm 3cm 7.5cm},clip]{Images/case7_lift.pdf} 
+\caption[Case 7 - Lift Coefficient]{Case 7 - Lift Coefficient}% The text in the square bracket is the caption for the list of figures while the text in the curly brackets is the figure caption 
+\end{figure}
+\begin{figure}[!htb]
+\centering 
+\includegraphics[width=0.8\columnwidth,trim={0cm 10cm 0cm 0cm},clip]{Images/case7_print.pdf} 
+\caption[Case 7 - Trefftz-Plane and Loading]{Case 7 - Trefftz-Plane and Loading}% The text in the square bracket is the caption for the list of figures while the text in the curly brackets is the figure caption 
+\end{figure}
+
+\begin{figure}[!htb]
+\centering 
+\includegraphics[width=0.8\columnwidth,trim={3cm 7.5cm 3cm 7.5cm},clip]{Images/case8_lift.pdf} 
+\caption[Case 8 - Lift Coefficient]{Case 8 - Lift Coefficient}% The text in the square bracket is the caption for the list of figures while the text in the curly brackets is the figure caption 
+\end{figure}
+\begin{figure}[!htb]
+\centering 
+\includegraphics[width=0.8\columnwidth,trim={0cm 10cm 0cm 0cm},clip]{Images/case8_print.pdf} 
+\caption[Case 8 - Trefftz-Plane and Loading]{Case 8 - Trefftz-Plane and Loading}% The text in the square bracket is the caption for the list of figures while the text in the curly brackets is the figure caption 
+\end{figure}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%Summery of  Stability Derivatives %%%%%%%%%%%%
+\subsection{Summary of Stability Derivatives}
+The empirical formulas for calculating complete longitudinal stability derivatives are listed as follows. 
+\begin{equation}
+\begin{aligned}
+& C_{L0} = -a_t \frac{S_{HT}}{S} (i_t+\epsilon)- a_w {\alpha}_0, C_{zq} = -2a_tV_H \\
+& C_{Z \dot{\alpha}} = -2a_tV_H\frac{\partial \epsilon}{\partial \alpha},C_{m \dot{\alpha}} = -2a_tV_H\frac{l_t}{\bar{c}}\frac{\partial \epsilon}{\partial \alpha},C_{D \alpha} = 2K_{CL}C_{Le}
+\end{aligned}
+\end{equation}
+where $C_{Le}$ is the level flight trimmed lift coefficient.For lateral stability derivatives, the following formulas are used:
+\begin{equation}
+\begin{aligned}
+& C_{Y \beta} = -\frac{S_{VT}}{S}\eta_{vt}a_{vt}(1-\frac{\partial \hat{\sigma}}{\partial \beta}),C_{Yr} = \frac{S_{VT}}{S} \eta_{vt}a_{vt}(2\hat{l}_F+\frac{\partial \hat{\sigma}}{\partial \hat{r}})\\
+& C_{Yp} = -\eta_{vt}a_{vt}\frac{S_{VT}}{S}(2\hat{z}_F+\frac{\partial \hat{\sigma}}{\partial \hat{r}}), C_{np} = \eta_{vt}a_{vt}V_v(2\hat{z}_F+\frac{\partial \hat{\sigma}}{\partial \hat{r}})\\
+\end{aligned}
+\end{equation}
+where $\frac{\partial\hat{\sigma}}{\partial \hat{r}}\approx 0$, and $\frac{\partial \hat{\sigma}}{\partial \beta}\approx 0$.
+For some stability derivatives such as $C_{lp}$, $C_{L \dot{\alpha}} $, and all control derivatives, no simple formula is available for the calculation. In our analysis, we directly use the result form our AVL analysis. The stability results are summarized in Table \ref{tab:Stability_derivatives}.
+
+\begin{table}[!htb]
+	%% increase table row spacing, adjust to taste
+	\renewcommand{\arraystretch}{1.3}
+	% if using array.sty, it might be a good idea to tweak the value of
+	% \extrarowheight as needed to properly center the text within the cells
+	\caption{\label{tab:Stability_derivatives}UAV Stability Derivatives}
+	\label{t{tab:Stability_derivatives}UAV Stability Derivatives}
+	\centering 
+	%% Some packages, such as MDW tools, offer better commands for making tables
+	%% than the plain LaTeX2e tabular which is used here.
+	\begin{tabular}{|l|r|l|r|}
+		\hline
+		$C_{L0}$ & 0.31 &$C_{Lq}$& -1.91\\
+		\hline
+        $C_{L \alpha} $ & 5.22 &  $C_{L \dot{\alpha}} $ & -1.94\\
+		\hline
+        $C_{m \alpha}$ & -0.96& $C_{m \dot{\alpha}}$ & -6.62\\
+		\hline  
+		$C_{mq}$ &  -19.73 & $C_{mM}$ & 0\\
+		\hline
+        $C_{m0}$ & 0.19 &$ C_{D \alpha}$ &0.33\\
+		\hline
+		 $C_{DM}$ & 0 &  $C_{LM}$  & 0\\
+		\hline
+		$C_{Lde}$ & 0.29 & $C_{mde}$ & -0.91\\
+		\hline
+		$C_{n \beta}$ & 0.14 &$C_{l r}$&-0.0192\\
+		\hline
+		$C_{nr}$& -0.12 & $C_{Y \beta}$ & -0.24\\
+		\hline
+		$C_{n \beta}$& 0.104& $C_{Yr} $ &0.28 \\
+		\hline
+ 		$C_{l \beta}$& 0.0173&$C_{Yp}$&0.034\\
+		\hline       
+        $C_{lp}$& -0.43& $C_{np}$ & -0.016\\
+		\hline    
+        $C_{lda}$ & -0.26& $C_{nda}$& 0.0054\\
+		\hline  
+        $C_{ldr}$ & 0.0015& $C_{ndr}$& 0.04\\
+		\hline    
+	\end{tabular}
+\end{table}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%trim analysis%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Level Flight Trim Analysis}
+The trim equation is as follows:
+\begin{equation}
+\begin{aligned}
+& C_{Le} = \frac{W}{qS}, \begin{bmatrix}
+C_{L \alpha} & C_{Lde}\\
+C_{m \alpha} & C_{mde}\\
+\end{bmatrix}
+\begin{bmatrix}
+\alpha_e\\
+\delta_e\\
+\end{bmatrix}=
+\begin{bmatrix}
+C_{Le}\\
+-C_{m0}
+\end{bmatrix}
+\end{aligned}
+\end{equation}
+We choose our cruise speed at the point that has minimum drag so $V_c=45km/h$. The trim results are summarized in Table \ref{tab:trimanalysis}. 
+
+\begin{table}[h]
+\centering
+\begin{tabular}{l|l|r}
+Trim parameters & Symbol & Value \\\hline
+Cruise Speed (km/h)& $V_c$ & 45\\
+Cruise Lift Coefficient& $C_{Le}$ &  0.78\\
+Cruise Drag Coefficient& $C_{De}$ &  0.08\\
+Cruise AOA& $\alpha_e$ (deg)&  3.2\\
+Cruise Elevator Deflection& $\delta_e$ (deg)&  2.16\\
+\end{tabular}
+\caption{\label{tab:trimanalysis}Aircraft Level Flight Trim}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%Aircraft  Model%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Linearized Aircraft Model}
+\subsubsection{Model Matrices}
+The state of longitudinal and lateral motion are defined as follows:
+\begin{equation}
+\begin{aligned}
+& X_{lon}=\begin{bmatrix}
+\Delta U &\Delta \alpha & \Delta \theta & \Delta q \\
+\end{bmatrix}^T,
+u_{lon}=\begin{bmatrix}
+\delta_t&\delta_e\\
+\end{bmatrix}^T\\
+& X_{lat}=\begin{bmatrix}
+\Delta \beta &\Delta \psi & \Delta p & \Delta r \\
+\end{bmatrix}^T,
+u_{lat}=\begin{bmatrix}
+\delta_r&\delta_t\\
+\end{bmatrix}^T
+\end{aligned}
+\end{equation}
+\begin{equation}
+A_{lon} = \begin{bmatrix}
+-0.1655 & 4.3173 &  -9.8000    &     0\\
+   -0.1275 &  -5.8001     &    0 &   0.9964\\
+         0  &       0     &    0 &   1.0000\\
+    0.3758 & -27.0900     &    0 & -11.7812\\
+\end{bmatrix},
+B_{lon} = \begin{bmatrix}
+ 0.0289  &   0\\
+ 0 &-0.3170\\
+ 0 & 0\\
+ 0 &-41.0471\\
+\end{bmatrix}
+\end{equation}
+
+\begin{equation}
+A_{lat} = \begin{bmatrix}
+ -0.2662  &  0.7840   & 0.0025   &-0.9799\\
+         0     &    0 &   1.0000   &      0\\
+    7.2611     &    0 & -10.6819  & -0.5380\\
+   25.3764     &    0  & -0.4078   &-1.6321\\
+\end{bmatrix},
+B_{lat} = \begin{bmatrix}
+         0  &  0.0059\\
+         0  &       0\\
+  -96.3742  &  0.5476\\
+    0.9910   &-7.3410\\
+\end{bmatrix}
+\end{equation}
+\subsubsection{Longitudinal Modes}
+Longitudinal modes are summarized in Table \ref{tab:Longitudinal Modes}.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{l|l|r}
+ & Short Period Mode & Phugoid Mode\\\hline
+Eigenvalues & $-8.7993 \pm 4.2629i$ & $-0.0741 \pm 0.7564i$\\
+Damping Ratio& $0.9$ &  $0.1$\\
+Natural Frequency(rad/s) & $9.78$ &  $0.76$\\
+\end{tabular}
+\caption{\label{tab:Longitudinal Modes}Longitudinal Modes}
+\end{table}
+For a well behaved UAV the reference value 
+\subsubsection{Lateral Modes}
+
+Lateral modes are summarized in Table \ref{tab:Lateral Modes}.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{l|r|r|r}
+ & Dutch Roll Mode& Roll Mode & Spiral Roll Mode\\\hline
+Eigenvalues & $-0.973\pm 4.86i $ & $-10.6$ & $-0.0054$\\
+Damping Ratio& $0.2$ &  $1$ & $1$\\
+Natural Frequency(rad/s) & $4.96$ &  $10.6$ & $0.0054$ \\
+\end{tabular}
+\caption{\label{tab:Lateral Modes}Lateral Modes}
+\end{table}
+For a well behaved UAV the reference value 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%Structural Analysis%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Structure Analysis}
+The model for structure analysis is shown in Figure \ref{fig:structrualmodel}. In structural analysis, the key components are the wing, the after fuselage boom, and the tail. We use the cruise flight condition as our nominal flight condition. In order to get the maximum loading condition, we assume that the maximum load is 4 times the nominal load for a UAV aircraft, so the maximum load factor in our structural analysis is chosen as 4. Several assumptions has been made to get a conservative estimate of the structural property. 1. assume that all the wing loads are carried by the wing boom; 2. assume that all the horizontal tail loads are equally carried by the two tail carbon strips; 3. assume the vertical tail all the loads are carried by the two carbon strips. 4. The torsion on the wing spar is negligible because the spar is placed at 1/4 chord inside the wing, and the bending stress caused by wing moment torsion is much smaller than the bending moment and shear force. 5. The force and moment created on the vertical tail is calculated by assuming a side slip angle $\beta=5deg$. Detailed dimensions of the structure are in Table \ref{tab:struct_Para}. Material property of carbon fiber tube used in our design in summarized in Table \ref{tab:carbon_fiber}. 
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\textwidth]{Images/structural_analysis.pdf}
+\caption{\label{fig:structrualmodel}UAV structural Model}
+\end{figure}
+
+\begin{table}[!htb]
+\centering
+\begin{tabular}{l|r|r|r|r|r|r|r}
+ & $r_1$ (m) & $r_2$ (m)  & $h_1$ (m) & $H_2$ (m) & A ($m^2$) & L & $I_{xx}(m^4)$\\\hline
+Wing boom tube & $0.02$ & $0.017$ & - & - & $8.7\times10^{-5}$& 0.7 &  $3.75\times10^{-9}$  \\
+After fuselage tube & $0.03$ &  $0.028$ & -&-& $9.11\times10^{-5}$& $ 0.76$ & $9.58\times10^{-9}$ \\
+Horizontal tail bar & - &  - & $0.003$ & $0.003$  & $9\times10^{-6}$ & 0.3 & $6.75\times10^{-12}$\\
+Vertical tail bar &  - &  - & $0.003$ & $0.003$ & $9\times10^{-6}$ & 0.15 &$6.75\times10^{-12}$\\
+\end{tabular}
+\caption{\label{tab:struct_Para}Structure Parameters}
+\end{table}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%Wing Bending%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Wing Bending Calculation}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\textwidth]{Images/discrete_structural_model.pdf}
+\caption{\label{fig:Load_approximation}Loading Approximation}
+\end{figure}
+
+Analytic wing bending and stress is difficult to obtain so we use a set of simplified equations to do the structural analysis as shown in Figure \ref{fig:Load_approximation} . For a wing, the bending moment at root is 
+\begin{equation}
+M_0 = NW\frac{b}{12}\frac{1+2\lambda}{1+\lambda}
+\end{equation}
+The shear force at root is:
+\begin{equation}
+V_0 = \frac{NW}{2}
+\end{equation}
+The deflection at tip is:
+\begin{equation}
+\delta = \frac{NW}{EI_{xx}}\frac{b^3}{96}\frac{1+2\lambda}{1+\lambda}
+\end{equation}
+where N is the load factor, and W is the UAV weight. Fuselage spar carries the force caused by the tail, so the loading condition has been simplified as a concentrated force as shown in Figure \ref{fig:Load_approximation}. The deflection and stress can then be obtained using simple beam theory.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%deflection result%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Deflection}
+Deflections of key components has been analyzed at the position in which maximum deflection occurs. These positions are wing tip, the fuselage spar tip, the horizontal tail tip, and the vertical tail tip. The magnitude of deflections has been given. Deflection rate is defined as the deflection over reference length. The reference lengths are : 1. wing span for wing deflection ;2. horizontal tail span for horizontal tail deflection; 3. vertical tail span for horizontal tail deflection; 4. Fuselage spar length for fuselage spar deflection.
+\begin{table}[!htb]
+\centering
+\begin{tabular}{l|r|r|r|r|r|}
+ & Wing Tip & Horizontal Tail Tip  & Vertical Tail Tip & Fuselage Spar\\\hline
+Deflection(cm) & $0.84$ & $0.22$ & $0.05$ & $0.02$ \\
+Deflection Rate
+$\delta$/b(\%) & $1$ &  $0.88$ & $0.46$  & $0.029$ \\
+\end{tabular}
+\caption{\label{tab:delection_norminal}Deflections at Cruise Flight}
+\end{table}
+\begin{table}[!htb]
+\centering
+\begin{tabular}{l|r|r|r|r|r|}
+& Wing Tip & Horizontal Tail Tip  & Vertical Tail Tip & Fuselage Spar\\\hline
+Deflection(cm) & $3.3$ & $0.88$ & $0.2$ & $0.08$ \\
+Deflection Rate
+$\delta$/b(\%) & $4$ &  $3.6$ & $1.64$  & $0.12$ \\
+\end{tabular}
+\caption{\label{tab:delection_max}Deflections at Maximum Condition}
+\end{table}
+Form Table \ref{tab:delection_norminal} and Table \ref{tab:delection_max}, we see that at cruise flight the maximum deflection rate of all components are within 1\% range, which is reasonable. At extreme condition, the wing deflection is the largest (3\%). 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Stress Result%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Stress}
+Von-Mises stress is use to evaluate the maximum stress at given point in the structure. The maximum stress as each component is summarized in Table \ref{tab:stress_norminal} and \ref{tab:stress_max}. From the material property of carbon fiber tube we used in our design, all the maximum stress are within the yield stress 570 Mpa. The wing loading in cruise flight and extreme condition are 7.2$kg/m^2$ and $28kg/m^2$ respectively.
+\begin{equation}\label{eq:Von_mises}
+\sigma_v = \sqrt[]{\frac{1}{2}[(\sigma_{xx}-\sigma_{yy})^2+(\sigma_{yy}-\sigma_{zz})^2+(\sigma_{zz}-\sigma_{xx})^2+6(\sigma_{xy}^2+\sigma_{yz}^2+\sigma_{zx}^2)]}
+\end{equation}
+
+\begin{table}[!htb]
+\centering
+\begin{tabular}{l|r|r|r|r|r|}
+ & Wing Root& Horizontal Tail Root& Vertical Tail Root & Fuselage Spar Root\\\hline
+$\sigma_v$(MPa) & 52 & 1.2 & 23 & 66 \\
+\end{tabular}
+\caption{\label{tab:stress_norminal}Stress at Cruise Flight}
+\end{table}
+
+\begin{table}[!htb]
+\centering
+\begin{tabular}{l|r|r|r|r|r|}
+ & Wing Root & Horizontal Tail Root &Vertical Tail Root& Fuselage Spar Root\\\hline
+$\sigma_v$(MPa) & 208 & 4.8 & 92 & 280 \\
+\end{tabular}
+\caption{\label{tab:stress_max}Stress at Maximum Condition}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%Propulsion System Analysis%%%%%%%%%%%%%%%%%%
+\subsection{Propulsion Analysis}
+%%%%%%%%%%%%%%%%%%%Power and Thrust available%%%%%%%%%%%%%%%%%%
+\subsubsection{Thrust and Power Required and Available}
+Using the results from MotorCalc and aircraft performance in previous section, we have the following thrust required and thrust available Figure \ref{fig:thrust_required_avaliable}.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\textwidth]{Images/thrust_power.pdf}
+\caption{\label{fig:thrust_required_avaliable}Thrust and Power Required and Avaliable at Different Airspeed (Sea level)}
+\end{figure}
+
+From Figure \ref{fig:thrust_required_avaliable}, the thrust output of the motor-propeller combination meets the thrust requirement . The minimum throttle to maintain a steady flight is 65\% at about 45km/h. The maximum speed is about 78km/h.
+%%%%%%%%%%%% maximum flight distance and duration%%%%%%%%%%%%%%
+\subsubsection{Total Flight Time and Distance}
+Total flight and distance time is from the output. The equation to calculate total flight distance given flight time is:
+\begin{equation}
+R_{total} = V_{cruise}T_{total}
+\end{equation}
+The total flight time and distance at different cruise speed are summarized in Table 
+\begin{table}
+\centering
+\begin{tabular}{c|c|c}
+Cruise Speed (km/h)& Total Flight Time(min) & Total Flight Distance(km) \\\hline
+70& 60&  70\\
+60& 82&  82\\
+50& 112& 93\\
+45& 140& 105\\
+40& 152& 101\\
+\end{tabular}
+\caption{\label{tab:total Flight Time and Distance}Total Flight Time and Distance}
+\end{table}
+From Table \ref{tab:total Flight Time and Distance}, we see that the maximum range happens at 45km/h with a value of 105km. The throttle position at this velocity is 65\%.  Recalling that our cruise distance requirements is 77.2km, we can have a conclusion that our propulsion system choice is reasonable.
+%%%%%%%%%%%%%%%%%Energy consumption 
+\subsubsection{Energy Consumption to Perform A Complete Task}
+With given mission flight plan, we can have the total energy consumption calculated using the following formula Eq.(\ref{eq:energy consumption}). We assume that our UAV flies at 45km/h.
+\begin{equation}\label{eq:energy consumption}
+E_{r} = (1-\frac{S_{level}}{S_{max}}-\frac{C_{D,turn}}{C_{D,level}}\frac{S_{turn}}{S_{max}})\times 100\%
+\end{equation}
+where $E_{r}$ is the remaining  battery after the mission; $S_{level}=61.2km$ is the level flight distance in our flight plan; $S_{turn}=16.5km$ is the end turn flight distance in our flight. $C_{D,turn} = 0.113$ and $C_{D,level}=0.078$  are the drag coefficient at end-turn and level flight in the flight plan respectively. The result is $E_{r}=15\%$, which means that we have 15\% battery left after completing the mission. 
+%%%%%%%%%%%%%%%%Budget%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Budget and Market Analysis}
+Budget is one important aspect in our drone design. The in Table \ref{tab:dronecost}, component prices are listed and an estimated total cost is given. The total estimated cost of drone is 2765 USD. Figure \ref{fig:cost_comparison} shows competitive commercial agriculture drone with . Our drone is about 1000USD cheaper than E384 drone. This price is completely acceptable for farming industry and has a price advantage. In terms of performance, our drone has a decent range 100km compared with others, but the price is significantly lower. Therefore, our drone is highly competitive in 0.3kg-100km payload range level drone market.
+\begin{table}[!htb]
+	%% increase table row spacing, adjust to taste
+	\renewcommand{\arraystretch}{1.3}
+	% if using array.sty, it might be a good idea to tweak the value of
+	% \extrarowheight as needed to properly center the text within the cells
+
+	\caption{\label{tab:dronecost}Drone Cost}
+	\centering
+	%% Some packages, such as MDW tools, offer better commands for making tables
+	%% than the plain LaTeX2e tabular which is used here.
+	\begin{tabular}{|c|c|}
+       \hline
+		Component & Price(USD)\\
+		\hline
+		Fuselage & 1000\\
+		\hline
+		Kokam 3200 Battery & 12 x 50 = 600\\
+		\hline
+		Turnigy Multistar 4108 Motor  & 40\\
+		\hline
+        Carbon Fiber Propeller  & 10\\
+		\hline
+        PixHawk  Autopilot& 160\\
+		\hline
+        ESC  & USD35\\
+		\hline
+        Servo Motors  & 4 x USD5 = USD20\\
+		\hline
+        DJI ZENMUSE Z3 Camera(with Gimbal)  & USD900\\
+		\hline\hline
+        Total  & USD2765\\
+		\hline
+	\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=1\textwidth]{Images/cost_comparison.pdf}
+\caption{\label{fig:cost_comparison}Cost and Performance Comparison Between Our Design and Commercial Mapping Drone}
+\end{figure}
+
+\section{Design Conclusion}
+Tables~\ref{tab:ds} and ~\ref{tab:dp} below summarize our drone design and performance for the task in hand. Our design is a 3kg-level long range fixed wing drone with straight rectangular wing. From our design results, the UAV is capable of performing required surveillance task with 74 pixel on a 5mm diameter circle. The estimated mission time is about 1.75hr. The estimated maximum level flight distance is 105km. The estimated battery consumption to perform the mission is 85\%. 
+\begin{table}[!htb]
+	%% increase table row spacing, adjust to taste
+	\renewcommand{\arraystretch}{1.3}
+	% if using array.sty, it might be a good idea to tweak the value of
+	% \extrarowheight as needed to properly center the text within the cells
+	\caption{\label{tab:ds}Design Summary}
+	\label{table:Design Summary}
+	\centering 
+	%% Some packages, such as MDW tools, offer better commands for making tables
+	%% than the plain LaTeX2e tabular which is used here.
+	\begin{tabular}{|l|r|}
+		\hline
+		Camera Resolution & 4K\\
+		\hline
+        Camera Weight(kg) & 0.3\\
+		\hline
+		Drone Gross Weight(kg) & 2.94\\
+		\hline
+		Wing Span(m) & 1.7\\
+		\hline
+		Wing Area(${m}^{2}$) & 0.41\\
+		\hline
+		Aspect Ratio & 7\\
+		\hline
+		Fuselage Length(m) & 1.3\\
+		\hline
+		Fuselage Height(m) & 0.2\\
+		\hline
+        Total Cost(USD) & 2765\\
+		\hline
+	\end{tabular}
+\end{table}
+
+\begin{table}[!htb]
+	%% increase table row spacing, adjust to taste
+	\renewcommand{\arraystretch}{1.3}
+	% if using array.sty, it might be a good idea to tweak the value of
+	% \extrarowheight as needed to properly center the text within the cells
+	\caption{\label{tab:dp}Design Performance}
+	\label{table:Design Performance}
+	\centering 
+	%% Some packages, such as MDW tools, offer better commands for making tables
+	%% than the plain LaTeX2e tabular which is used here.
+	\begin{tabular}{|l|r|}
+		\hline
+		Maximum Range(km) & 105\\
+		\hline
+		Maximum Endurance(min) & 140\\
+		\hline
+        Maximum Speed(km/h) & 78\\
+		\hline
+		Optimum Cruise Speed (km/h)& 45\\
+		\hline
+		Cruise altitude (m) & 20\\
+		\hline
+		Maximum Thrust to Weight Ratio & 0.3\\
+		\hline
+		Maximum Lift to Drag Ratio & 9.5\\
+		\hline
+		Approximated Stall Speed (km/h)& 28\\
+		\hline
+        Estimated Mission Time (min)& 102\\
+		\hline
+	\end{tabular}
+\end{table}
+
+
+
+
+%\section{Some examples to get started}
+
+% \subsection{How to include Figures}
+
+% First you have to upload the image file from your computer using the upload link the project menu. Then use the includegraphics command to include it in your document. Use the figure environment and the caption command to add a number and a caption to your figure. See the code for Figure \ref{fig:frog} in this section for an example.
+
+% \begin{figure}
+% \centering
+% \includegraphics[width=0.3\textwidth]{frog.jpg}
+% \caption{\label{fig:frog}This frog was uploaded via the project menu.}
+% \end{figure}
+
+% \subsection{How to add Comments}
+
+% Comments can be added to your project by clicking on the comment icon in the toolbar above. % * <john.hammersley@gmail.com> 2016-07-03T09:54:16.211Z:
+% %
+% % Here's an example comment!
+% %
+% To reply to a comment, simply click the reply button in the lower right corner of the comment, and you can close them when you're done.
+
+% Comments can also be added to the margins of the compiled PDF using the todo command\todo{Here's a comment in the margin!}, as shown in the example on the right. You can also add inline comments:
+
+% \todo[inline, color=green!40]{This is an inline comment.}
+
+% \subsection{How to add Tables}
+
+% Use the table and tabular commands for basic tables --- see Table~\ref{tab:widgets}, for example. 
+
+% \begin{table}
+% \centering
+% \begin{tabular}{l|r}
+% Item & Quantity \\\hline
+% Widgets & 42 \\
+% Gadgets & 13
+% \end{tabular}
+% \caption{\label{tab:widgets}An example table.}
+% \end{table}
+
+% \subsection{How to write Mathematics}
+
+% \LaTeX{} is great at typesetting mathematics. Let $X_1, X_2, \ldots, X_n$ be a sequence of independent and identically distributed random variables with $\text{E}[X_i] = \mu$ and $\text{Var}[X_i] = \sigma^2 < \infty$, and let
+% \[S_n = \frac{X_1 + X_2 + \cdots + X_n}{n}
+%       = \frac{1}{n}\sum_{i}^{n} X_i\]
+% denote their mean. Then as $n$ approaches infinity, the random variables $\sqrt{n}(S_n - \mu)$ converge in distribution to a normal $\mathcal{N}(0, \sigma^2)$.
+
+
+% \subsection{How to create Sections and Subsections}
+
+% Use section and subsections to organize your document. Simply use the section and subsection buttons in the toolbar to create them, and we'll handle all the formatting and numbering automatically.
+
+% \subsection{How to add Lists}
+
+% You can make lists with automatic numbering \dots
+
+% \begin{enumerate}
+% \item Like this,
+% \item and like this.
+% \end{enumerate}
+% \dots or bullet points \dots
+% \begin{itemize}
+% \item Like this,
+% \item and like this.
+% \end{itemize}
+
+% \subsection{How to add Citations and a References List}
+
+% %You can upload a \verb|.bib| file containing your BibTeX entries, created with JabRef; or import your \href{https://www.overleaf.com/blog/184}{Mendeley}, CiteULike or Zotero library as a \verb|.bib| file. You can then cite entries from it, like this: \cite{greenwade93}. Just remember to specify a bibliography style, as well as the filename of the \verb|.bib|.
+
+% You can find a \href{https://www.overleaf.com/help/97-how-to-include-a-bibliography-using-bibtex}{video tutorial here} to learn more about BibTeX.
+
+% We hope you find Overleaf useful, and please let us know if you have any feedback using the help menu above --- or use the contact form at \url{https://www.overleaf.com/contact}!
+\clearpage
+\bibliographystyle{IEEEtran}
+\bibliography{Mendeley.bib}
+
+\end{document}
